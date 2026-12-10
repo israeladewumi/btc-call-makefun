@@ -6,7 +6,10 @@ $40,703 (5 Dec low), then V-recovered. On 9 Dec, the day the FOMC hiked
 first close above $50,000 since the crash, on a hike day. That green
 close into tightening says the hike was sold in advance and sellers are
 spent. On 10 Dec price pulled back to $48,734, a textbook retest of the
-7 Dec high at $48,737, and held. Shorts who sold the $51,078 spike high
+7 Dec high at $48,737, and held; by the 02:15Z revision re-fetch the
+low was still $48,733.6 and spot had recovered to $49,001.70, $268
+off the retest, with no close below $48,737. Shorts who sold the
+$51,078 spike high
 are now trapped above a held retest: the next push through $51,078
 forces them to buy back, and that covering is the 11 Dec close driver.
 Today's 10 Dec CPI print (08:30 ET) is the dated event that clears the
@@ -79,6 +82,11 @@ TARGET = round((ROUTE_A + ROUTE_B) / 2, 2)  # 51416.31 (was 51373.96)
 # failed and the trapped-short thesis is void.
 INVALIDATION = round(DEC7_HIGH)  # 48737; call is wrong below $48,737
 
+# Revised call: same one-sentence structure and single squeeze
+# catalyst as the first build; only the derived level moves, from
+# $51,373.96 to $51,416.31, because the fresh spot anchor lifted
+# Route B. The $48,737 retest and $51,078 trap levels are unchanged
+# observed prints, so the wording around them is kept verbatim.
 CALL = (
     f"BTC/USD closes tomorrow, 11 Dec, at ${TARGET:,.2f}: the "
     f"${INVALIDATION:,} retest holds and shorts trapped above "
@@ -156,12 +164,25 @@ def validate_call(text):
         # spike high, so losing it genuinely kills the thesis.
         "retest_is_real": abs(DEC10_LOW - DEC7_HIGH) <= 5,
         "invalidation_kills_thesis": DEC9_LOW < INVALIDATION < DEC9_HIGH,
-        # Extension discipline: the move from spot to target ($2,456.96)
-        # fits inside one ATR14 day ($3,957.49) and inside the 9 Dec
-        # impulse range ($4,277.80) the market already demonstrated.
+        # Revision evidence: at the 02:15Z re-fetch spot had already
+        # recovered at least $200 off the unchanged retest low and
+        # sat back above the $48,737 invalidation, and the Coinbase
+        # cross-check agreed with Kraken within $5 -- so "retest
+        # holds" is an observed recovery, not a hope at the low.
+        "spot_recovered_off_retest": (SPOT_AT_BUILD - DEC10_LOW) >= 200
+        and SPOT_AT_BUILD > INVALIDATION,
+        "coinbase_crosscheck_agrees": abs(COINBASE_SPOT - SPOT_AT_BUILD) <= 5,
+        "revision_spot_above_first_build": SPOT_AT_BUILD > SPOT_FIRST_BUILD,
+        "dec10_no_new_high": DEC10_HIGH == DEC10_OPEN,
+        # Extension discipline: the revised move from spot to target
+        # ($2,414.61, +4.93%) fits inside one ATR14 day ($3,957.49)
+        # and inside the 9 Dec impulse range ($4,277.80) the market
+        # already demonstrated; the target clears the spike high by
+        # $338.51, a breakout close rather than a touch.
         "extension_within_atr": (TARGET - SPOT_AT_BUILD) <= ATR14,
         "extension_within_dec9_range": (TARGET - SPOT_AT_BUILD)
         <= (DEC9_HIGH - DEC9_LOW),
+        "target_clears_spike_by_margin": (TARGET - DEC9_HIGH) >= 300,
     }
     return checks
 
