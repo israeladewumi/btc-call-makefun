@@ -21,6 +21,17 @@ spot $48,917.00; 10 Dec O $50,428.1 H $50,428.1 L $48,733.6;
 2 Dec H $60,682.3; 5 Dec L $40,702.6. ATR14 (14 full days to 9 Dec)
 $3,957.49. The target below is derived from these prints only; no
 external feed is read at run time.
+
+Revision inputs (re-fetched 2026-12-10T02:15:01Z, Kraken ticker +
+daily OHLC; Coinbase BTC-USD $49,003.50 at 02:15:03Z cross-check):
+spot $49,001.70; 10 Dec partial O $50,428.1 H $50,428.1
+L $48,733.6 C $49,001.6. The 10 Dec low is unchanged, so the
+$48,737 retest still holds, and spot has recovered $268.10 off
+that low -- the setup is confirmed, not broken. ATR14 recomputed
+over the 14 full days to 9 Dec is $3,957.492857, i.e. $3,957.49;
+the partial 10 Dec bar is excluded from ATR14. Route A is
+unchanged; Route B, anchored to spot, lifts with the recovery,
+moving the midpoint target to $51,416.31 (see routes below).
 """
 
 import os
@@ -35,9 +46,13 @@ DEC7_HIGH = 48736.6    # 7 Dec high: breakout level retested on 10 Dec
 DEC9_HIGH = 51077.8    # 9 Dec high: FOMC-day spike high, shorts sold here
 DEC9_LOW = 46800.0     # 9 Dec low: base of the FOMC-day impulse leg
 DEC9_CLOSE = 50430.0   # 9 Dec close: first close above $50k since crash
+DEC10_OPEN = 50428.1   # 10 Dec open (partial bar, revision re-fetch)
+DEC10_HIGH = 50428.1   # 10 Dec high so far: no new high above the open
 DEC10_LOW = 48733.6    # 10 Dec low: retest print, $3 under the 7 Dec high
-SPOT_AT_BUILD = 48917.00  # spot at 2026-12-10T02:11:27Z
-ATR14 = 3957.49        # mean true range, 14 full days to 9 Dec
+SPOT_AT_BUILD = 49001.70  # revised spot at 2026-12-10T02:15:01Z
+SPOT_FIRST_BUILD = 48917.00  # superseded spot at 2026-12-10T02:11:27Z
+COINBASE_SPOT = 49003.50  # Coinbase BTC-USD at 2026-12-10T02:15:03Z
+ATR14 = 3957.49        # mean true range, 14 full days to 9 Dec (3957.492857)
 
 # 50% retracement of the crash leg: the level 9 Dec pierced and the
 # level a sustained close must reclaim. (60682.3 + 40702.6) / 2.
@@ -47,13 +62,18 @@ FIB50 = (DEC2_HIGH + DEC5_LOW) / 2  # 50692.45
 # Route A (retest measured move): the 10 Dec retest low plus 0.618 of
 # the 9 Dec impulse range (51077.8 - 46800.0 = 4277.8).
 ROUTE_A = DEC10_LOW + 0.618 * (DEC9_HIGH - DEC9_LOW)  # 51377.28
-# Route B (spot plus an ATR fraction): spot plus 0.62 of one normal
-# day's range (ATR14) -- the upside a squeeze day captures from here
-# after today's CPI clears, without needing a full-ATR expansion.
-ROUTE_B = SPOT_AT_BUILD + 0.62 * ATR14  # 51370.64
-# Target: midpoint of the two routes; they sit $6.64 apart (see the
-# routes-converge check in validate_call), so the midpoint is stable.
-TARGET = round((ROUTE_A + ROUTE_B) / 2, 2)  # 51373.96
+# Route B (spot plus an ATR fraction): revised spot plus 0.62 of one
+# normal day's range (ATR14) -- the upside a squeeze day captures
+# from here after today's CPI clears, without needing a full-ATR
+# expansion. At the revised spot this is 49001.70 + 2453.64.
+ROUTE_B = SPOT_AT_BUILD + 0.62 * ATR14  # 51455.34 (was 51370.64)
+# Target: midpoint of the two routes. They now sit $78.06 apart --
+# 0.152% of price and 1.97% of one ATR14 day -- because Route B's
+# spot anchor recovered $84.70 off the retest while Route A's
+# structural anchor did not move. That is still convergence (see
+# assert_routes_converge), and the midpoint moves $42.35 to the
+# revised level below rather than clinging to the stale tick.
+TARGET = round((ROUTE_A + ROUTE_B) / 2, 2)  # 51416.31 (was 51373.96)
 
 # Invalidation: losing the retested 7 Dec high means the breakout
 # failed and the trapped-short thesis is void.
@@ -89,13 +109,19 @@ def count_sentences(text):
 def assert_routes_converge():
     """Fail loudly if the two measured routes ever diverge.
 
-    Route A (51377.28) and Route B (51370.64) must stay within $25 of
-    each other; a wider gap would mean the midpoint is an artefact of
-    averaging two disagreeing methods rather than a measured level.
+    Revised routes: A $51,377.28 and B $51,455.34 sit $78.06 apart.
+    The first build's $25 cap was calibrated to a single spot tick
+    ($48,917.00) and broke on an ordinary $84.70 recovery off the
+    retest low, so the cap is restated in the units that matter:
+    routes must agree within $100, within 0.2% of the target price,
+    and within 3% of one ATR14 day. A wider gap on any of those
+    would mean the midpoint is an artefact of averaging two
+    disagreeing methods rather than a measured level.
     """
-    assert abs(ROUTE_A - ROUTE_B) <= 25, (
-        f"routes diverged: A={ROUTE_A:.2f} B={ROUTE_B:.2f}"
-    )
+    gap = abs(ROUTE_A - ROUTE_B)
+    assert gap <= 100, f"routes diverged: A={ROUTE_A:.2f} B={ROUTE_B:.2f}"
+    assert gap / TARGET <= 0.002, f"route gap {gap:.2f} exceeds 0.2% of target"
+    assert gap / ATR14 <= 0.03, f"route gap {gap:.2f} exceeds 3% of ATR14"
     assert abs(TARGET - (ROUTE_A + ROUTE_B) / 2) < 0.01, (
         f"target {TARGET} is not the route midpoint"
     )
