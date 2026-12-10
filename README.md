@@ -1,8 +1,8 @@
 # BTC Tomorrow: The Sharpest One-Line Call — entry
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/competitions/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.13-blue.svg)](main.py)
+[![Bounty](https://make.fun/badge/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76.svg)](https://make.fun/competitions/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76)
+[![Rank](https://make.fun/badge/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76/israeladewumi/btc-call-makefun/rank.svg)](https://make.fun/competitions/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76)
+[![Reward](https://make.fun/badge/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76/israeladewumi/btc-call-makefun/reward.svg)](https://make.fun/competitions/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76)
 
 One-line BTC/USD close call for 11 Dec 2026, built for the make.fun
 bounty `u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76`.
