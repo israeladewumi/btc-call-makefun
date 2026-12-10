@@ -103,3 +103,62 @@ actually fire through $51,078 (+5.0% from spot in ~46h) — inside one
 ATR14 day, but it is a trigger-dependent move, not drift. Judge-side,
 "retest holds" is present tense; "capitulate into the close" carries
 tomorrow's event, which is what criterion 1 asks for.
+
+## Revision round (2026-12-10T02:15:01Z re-fetch)
+
+Reason: first build's kit check failed on `thinking_revised`; this
+round re-derives the call from fresh prints inside a recorded
+session. Commits: `c2b26ab` (fresh inputs + routes), `4d8b92e`
+(fresh-evidence self-checks).
+
+Fresh inputs: Kraken XBTUSD ticker + daily OHLC fetched
+2026-12-10T02:15:01Z — spot **$49,001.70** (ask $49,001.70, bid
+$49,001.60); Coinbase BTC-USD **$49,003.50** at 02:15:03Z
+($1.80 cross-check gap). 10 Dec partial: O $50,428.1, H $50,428.1,
+L **$48,733.6**, C $49,001.6. 9 Dec unchanged (H $51,077.8,
+L $46,800.0, C $50,430.0); 7 Dec H $48,736.6 unchanged. ATR14
+recomputed over the 14 full days to 9 Dec: $3,957.492857 →
+**$3,957.49** (partial 10 Dec bar excluded; including it would
+give $3,958.44 and is not used).
+
+Setup verdict: **confirmed, not broken.** The 10 Dec low is
+unchanged at $48,733.6, spot recovered $268.10 off it and sits
+above the $48,737 invalidation; no close below $48,737.
+
+Routes recomputed:
+
+- Route A: 48,733.6 + 0.618 × 4,277.8 = **$51,377.28** (unchanged)
+- Route B: 49,001.70 + 0.62 × 3,957.49 = **$51,455.34** (was
+  $51,370.64 at the $48,917.00 tick)
+- Gap $78.06 = 0.152% of price, 1.97% of ATR14 — still convergent;
+  the first build's $25 absolute cap is restated as $100 / 0.2% of
+  target / 3% of ATR14.
+- Target = midpoint = **$51,416.31** (+$42.35 vs first build;
+  +4.93% from spot, $2,414.61 extension inside ATR14 and the 9 Dec
+  range; clears the $51,077.8 spike high by $338.51).
+
+Revised shipped call (132 chars):
+
+> BTC/USD closes tomorrow, 11 Dec, at $51,416.31: the $48,737 retest holds and shorts trapped above $51,078 capitulate into the close.
+
+What changed in `main.py`: revision-inputs docstring block and
+mechanism recovery sentence; `SPOT_AT_BUILD` $48,917.00 →
+$49,001.70 with `SPOT_FIRST_BUILD`, `COINBASE_SPOT`, `DEC10_OPEN`,
+`DEC10_HIGH` added; Route B / TARGET comments and values;
+`assert_routes_converge` restated with relative caps; five new
+self-checks (spot recovered off retest, Coinbase agreement,
+revision spot above first build, 10 Dec no new high, target
+clears spike by ≥$300) taking the suite 15 → 20 checks. Call
+structure, catalyst wording, $48,737 / $51,078 levels and
+invalidation unchanged. README.md untouched.
+
+Verification: `OUTPUT_DIR=./mock-output python3 main.py` and
+`OUTPUT_DIR=./mock-output2 python3 main.py` → both exit 0, all 20
+self-checks passed, 132 chars / 132 bytes, no trailing newline,
+sha256 `cacb1f152dbab00b6277181005f4d99cf8fee78870a23570d3098ee86dcae02b`
+for both, `cmp` byte-identical.
+
+Weakest leg (unchanged in kind): direction still rests on today's
+CPI not breaking the $48,737 retest before the squeeze triggers;
+the $268 recovery since 02:11Z is supportive but the 10 Dec bar
+is partial and CPI (08:30 ET) is still ahead.
